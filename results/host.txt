@@ -1,0 +1,6 @@
+Python 3.14.11
+a2a-sdk                                  0.3.26
+boto3                                    1.45.0
+strands-agents                           1.70.0
+strands-agents-evals                     1.13.2
+loop model us.amazon.nova-2-lite-v1:0, eval model global.anthropic.claude-sonnet-4-6, us-east-1

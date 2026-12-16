@@ -1,0 +1,11 @@
+real judge: 3 node runs, 3 extracted, 3 distinct node objects in execution_order
+  1 researcher       extracted=researcher       same_message=True  streamed='Curling is a team sport played on ice wh'  extracted='Curling is a team sport played on ice wh'
+  2 judge            extracted=judge            same_message=True  streamed='{"status":"pass","feedback":"The provide'  extracted='{"status":"pass","feedback":"The provide'
+  3 content_builder  extracted=content_builder  same_message=True  streamed='# Understanding Curling: The Sport, Stra'  extracted='# Understanding Curling: The Sport, Stra'
+always-fail judge: 6 node runs, 6 extracted, 2 distinct node objects in execution_order
+  1 researcher       extracted=researcher       same_message=False  streamed='### **Curling: An Overview**\n\n**Curling*'  extracted='Thank you for the feedback. I’ll expand '
+  2 judge            extracted=judge            same_message=True  streamed='```json\n{\n  "status": "fail",\n  "feedbac'  extracted='```json\n{\n  "status": "fail",\n  "feedbac'
+  3 researcher       extracted=researcher       same_message=False  streamed='Thank you for the feedback. Here is an e'  extracted='Thank you for the feedback. I’ll expand '
+  4 judge            extracted=judge            same_message=False  streamed='```json\n{"status": "fail", "feedback": "'  extracted='```json\n{\n  "status": "fail",\n  "feedbac'
+  5 researcher       extracted=researcher       same_message=True  streamed='Thank you for the feedback. I’ll expand '  extracted='Thank you for the feedback. I’ll expand '
+  6 judge            extracted=judge            same_message=True  streamed='```json\n{\n  "status": "fail",\n  "feedbac'  extracted='```json\n{\n  "status": "fail",\n  "feedbac'

@@ -1,0 +1,5 @@
+Smoke run, EVAL_MODEL=global.anthropic.claude-sonnet-5-5 (no Bedrock access from this session):
+course_h1 score 0.0 test_pass False reason "actual_output does not start with '# '"
+loop_shape score 1.0 test_pass True reason "['researcher', 'judge:fail', 'researcher', 'judge:fail', 'researcher', 'judge:fail']"
+course_quality score 0.0 test_pass False reason 'Evaluator error: An error occurred (AccessDeniedException) when calling the ConverseStream operation: Model access is denied due to IAM user or service role is not authorized to perform the required A'
+loop_interactions score 0.0 test_pass False reason 'Evaluator error: An error occurred (AccessDeniedException) when calling the ConverseStream operation: Model access is denied due to IAM user or service role is not authorized to perform the required A'
