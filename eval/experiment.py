@@ -3,6 +3,8 @@
     python3 eval/experiment.py OUT.json [REPS]
 
 Needs make local (and, for the fail-path case, the always-fail judge: infra/local.sh up stub).
+With <NAME>_ARN and FAIL_JUDGE_ARN set (make aws-eval) the loop calls the agents on Bedrock AgentCore
+Runtime instead, and the fail-path case calls the always-fail judge's runtime.
 
 Cases: the five batch topics, REPS times each (default 2), plus one case on the always-fail judge,
 where every evaluator that looks at the course or the verdicts should fail.
@@ -130,12 +132,22 @@ def interactions(stages) -> list[dict]:
     return out
 
 
-async def task(case: Case[str, str]) -> dict:
-    judge_url = (case.metadata or {}).get("judge_url")
-    if judge_url:
-        os.environ["JUDGE_URL"] = judge_url
+JUDGE_ARN = os.environ.get("JUDGE_ARN")
+FAIL_JUDGE_ARN = os.environ.get("FAIL_JUDGE_ARN")
+
+
+def use_fail_judge(on: bool) -> None:
+    """Point the loop's judge at the always-fail judge, or back at the real one."""
+    if FAIL_JUDGE_ARN:  # agents on AgentCore
+        os.environ["JUDGE_ARN"] = FAIL_JUDGE_ARN if on else JUDGE_ARN
+    elif on:
+        os.environ["JUDGE_URL"] = f"http://localhost:{STUB_JUDGE_PORT}/"
     else:
         os.environ.pop("JUDGE_URL", None)
+
+
+async def task(case: Case[str, str]) -> dict:
+    use_fail_judge(bool((case.metadata or {}).get("fail_judge")))
     t0 = time.time()
     _, result, stages = await run(case.input)
     course = next((t for n, _, t in stages if n == "content_builder"), "")
@@ -158,7 +170,7 @@ def cases(reps: int) -> list[Case[str, str]]:
         Case[str, str](
             name="Curling, always-fail judge",
             input="Curling",
-            metadata={"judge_url": f"http://localhost:{STUB_JUDGE_PORT}/"},
+            metadata={"fail_judge": True},
         )
     )
     return out
@@ -180,6 +192,8 @@ def main(out: str, reps: int) -> None:
             ),
         ],
     )
+    where = "AgentCore Runtime" if FAIL_JUDGE_ARN else "localhost"
+    print(f"agents on {where}; eval model {EVAL_MODEL}", flush=True)
     t0 = time.time()
     report = asyncio.run(experiment.run_evaluations_async(task, max_workers=1))
     report.to_file(out)

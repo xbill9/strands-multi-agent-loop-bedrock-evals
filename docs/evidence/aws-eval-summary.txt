@@ -1,0 +1,63 @@
+python3 eval/eval_summary.py results/aws-eval-report.json
+cases: 11, rows: 44
+course_h1          loop runs          pass 10 of 10, errors 0, mean score 1.0
+course_h1          always-fail judge  pass 0 of 1, errors 0, mean score 0.0
+loop_shape         loop runs          pass 10 of 10, errors 0, mean score 1.0
+loop_shape         always-fail judge  pass 1 of 1, errors 0, mean score 1.0
+course_quality     loop runs          pass 5 of 10, errors 0, mean score 0.909
+course_quality     always-fail judge  pass 0 of 1, errors 0, mean score 0.0
+loop_interactions  loop runs          pass 7 of 10, errors 0, mean score 0.87
+loop_interactions  always-fail judge  pass 0 of 1, errors 0, mean score 0.65
+loop_interactions  loop runs          researcher       pass 10 of 10
+loop_interactions  loop runs          judge            pass 8 of 10
+loop_interactions  loop runs          content_builder  pass 8 of 10
+loop_interactions  always-fail judge  researcher       pass 1 of 3
+loop_interactions  always-fail judge  judge            pass 3 of 3
+judge verdicts the evaluator disagreed with:
+  Photosynthesis #2: in-loop '{"status":"pass","feedback":"The research findings provide a' -> 'I would have given a "fail". While the researcher\'s output is a reasonable high-level overview, it lacks the depth required for a high-quality course: there is '
+  The Roman Empire #2: in-loop '{"status":"pass","feedback":"The research findings provide a' -> 'I would have given a "fail" status. The research is a high-level Wikipedia-style summary covering only broad strokes of the Roman Empire in roughly 400 words. W'
+per case:
+  Curling #1                                           course_h1          pass  1.00
+  History of coffee #1                                 course_h1          pass  1.00
+  Create a course about the history of the bicycle #1  course_h1          pass  1.00
+  Photosynthesis #1                                    course_h1          pass  1.00
+  The Roman Empire #1                                  course_h1          pass  1.00
+  Curling #2                                           course_h1          pass  1.00
+  History of coffee #2                                 course_h1          pass  1.00
+  Create a course about the history of the bicycle #2  course_h1          pass  1.00
+  Photosynthesis #2                                    course_h1          pass  1.00
+  The Roman Empire #2                                  course_h1          pass  1.00
+  Curling, always-fail judge                           course_h1          fail  0.00
+  Curling #1                                           loop_shape         pass  1.00
+  History of coffee #1                                 loop_shape         pass  1.00
+  Create a course about the history of the bicycle #1  loop_shape         pass  1.00
+  Photosynthesis #1                                    loop_shape         pass  1.00
+  The Roman Empire #1                                  loop_shape         pass  1.00
+  Curling #2                                           loop_shape         pass  1.00
+  History of coffee #2                                 loop_shape         pass  1.00
+  Create a course about the history of the bicycle #2  loop_shape         pass  1.00
+  Photosynthesis #2                                    loop_shape         pass  1.00
+  The Roman Empire #2                                  loop_shape         pass  1.00
+  Curling, always-fail judge                           loop_shape         pass  1.00
+  Curling #1                                           course_quality     pass  1.00
+  History of coffee #1                                 course_quality     fail  0.67
+  Create a course about the history of the bicycle #1  course_quality     fail  0.83
+  Photosynthesis #1                                    course_quality     pass  1.00
+  The Roman Empire #1                                  course_quality     pass  1.00
+  Curling #2                                           course_quality     fail  0.83
+  History of coffee #2                                 course_quality     fail  0.83
+  Create a course about the history of the bicycle #2  course_quality     pass  1.00
+  Photosynthesis #2                                    course_quality     fail  0.92
+  The Roman Empire #2                                  course_quality     pass  1.00
+  Curling, always-fail judge                           course_quality     fail  0.00
+  Curling #1                                           loop_interactions  pass  1.00
+  History of coffee #1                                 loop_interactions  pass  0.87
+  Create a course about the history of the bicycle #1  loop_interactions  pass  0.97
+  Photosynthesis #1                                    loop_interactions  pass  1.00
+  The Roman Empire #1                                  loop_interactions  fail  0.90
+  Curling #2                                           loop_interactions  pass  1.00
+  History of coffee #2                                 loop_interactions  pass  0.97
+  Create a course about the history of the bicycle #2  loop_interactions  pass  1.00
+  Photosynthesis #2                                    loop_interactions  fail  0.33
+  The Roman Empire #2                                  loop_interactions  fail  0.67
+  Curling, always-fail judge                           loop_interactions  fail  0.65

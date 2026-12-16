@@ -15,6 +15,20 @@ make test             # offline tests, including the deterministic evaluator
 make down
 ```
 
+## Run it against Bedrock AgentCore
+
+```
+make aws-agents       # four AgentCore runtimes: researcher, judge, content builder, always-fail judge
+make aws-run TOPIC=Curling   # one run from here against them, signed with SigV4
+make aws-eval         # the same experiment against the runtimes, into results/aws-eval-report.json
+make aws-eval-summary # counts for it
+make aws-destroy      # delete the runtimes
+```
+
+`make aws-test-fail` and `make aws-batch` work as in the Bedrock sibling. The deploy comes from the sibling: `infra/agentcore.py` zips `agents/` with arm64 Python 3.14 wheels into one A2A runtime per agent (IAM inbound auth, `PUBLIC_URL` set to the runtime's invocation URL), and `<NAME>_ARN` switches the orchestrator to that runtime through the SigV4 client in `agents/agentcore.py`. With `FAIL_JUDGE_ARN` set, the always-fail case calls the always-fail judge's runtime. This repo's runtimes, role and bucket are named `strands_loop_evals_*` / `strands-loop-evals-*`, apart from the sibling's.
+
+The runtimes run released Strands 1.70.0 with a2a-sdk 0.3.26; the orchestrator and the evaluators on this machine run the Strands build from PR #3923 (`1.67.0+pr3923`) with a2a-sdk 1.3.1 (`results/aws-host.txt`). The 1.3.1 client calls the 0.3.26 runtimes without changes.
+
 `EVAL_MODEL` sets the LLM judge (default `global.anthropic.claude-sonnet-4-6`, the Strands Evals default). `make local`, `make run`, `make batch` and the rest work as in the Bedrock sibling.
 
 ## The experiment
@@ -31,6 +45,8 @@ The loop runs on Nova 2 Lite and the evaluator on Claude Sonnet 4.6, so no model
 
 ## Results
 
+### Agents local
+
 One run of the experiment, 11 cases, 396.8 s in all (`results/eval-report.json`, counts from `eval/eval_summary.py` in `docs/evidence/eval-summary.txt`):
 
 - 🟢 `loop_shape` passed 10 of 10 loop runs and the always-fail case: every run followed the loop's rules.
@@ -40,6 +56,19 @@ One run of the experiment, 11 cases, 396.8 s in all (`results/eval-report.json`,
 - 🟢 On the always-fail case the evaluator agreed with all three "fail" verdicts, and failed two of the three research rounds for factual errors about curling.
 - 🟢 Researcher interactions passed 9 of 10 and content builder interactions 9 of 10 in the loop runs.
 
+### Agents on AgentCore
+
+One run of the experiment with the agents on AgentCore Runtime, 11 cases, 438.2 s in all, loop runs 15.1 to 21.3 s each (`results/aws-eval-report.json`, `docs/evidence/aws-eval-summary.txt`):
+
+- 🟢 `loop_shape` passed 10 of 10 loop runs and the always-fail case; the always-fail case went three rounds and wrote no course.
+- 🟢 `course_h1` passed 10 of 10.
+- ⚠️ `course_quality` passed 5 of 10 (mean score 0.909). Two coffee courses had no bullet points. Four courses held a claim the evaluator judged false: a "Giovanni Battista Ramolino" founding Venice's first coffeehouse, the chain drive credited to Oscar von Miller, curling's guards called "Guys", lactose listed as a product of photosynthesis. These are the evaluator's judgments, unchecked.
+- ❌ **The evaluator disagreed with the in-loop judge in 2 of 10 runs** (Photosynthesis #2, Roman Empire #2): Nova 2 Lite passed the research, and Sonnet 4.6 said a strict editor would fail it as too shallow for a course. Nova failed no research in these ten runs.
+- 🟢 On the always-fail case the evaluator agreed with all three "fail" verdicts and failed two of the three research rounds, one for false claims about curling's rules and one as too thin.
+- 🟢 Researcher interactions passed 10 of 10 and content builder interactions 8 of 10 in the loop runs.
+
+Across the two experiments the evaluator would have sent the research back in 5 of 20 runs; the in-loop judge sent back none.
+
 The Bedrock sibling's batch, where every run passed on round 1, measured how often the loop's judge says pass. This experiment adds a second opinion: in 3 of 10 runs the loop should have gone round again.
 
 ## Strands Evals findings
@@ -48,7 +77,7 @@ The Bedrock sibling's batch, where every run passed on round 1, measured how oft
 - **`extract_graph_interactions` repeats the last round on a looping graph.** It walks `GraphResult.execution_order`, which holds the same node object for each run of a node. On a one-round run it matched the streamed replies 3 of 3; on the three-round always-fail run, every researcher row carried the last round's research (`eval/extractor_check.py`, `docs/evidence/extractor-check.txt`). The experiment builds its interactions from the graph's stream events instead.
 - An async task works with `run_evaluations_async(task, max_workers=1)`; `run_evaluations` refuses an async task.
 
-Scope: one run of 11 cases, one loop model, one evaluator model, default sampling, Strands 1.70.0, strands-agents-evals 1.13.2, a2a-sdk 0.3.26 (`results/host.txt`). An LLM evaluator gives a second opinion; its reason for every row is in the report.
+Scope: one run of 11 cases with the agents local and one with them on AgentCore, one loop model, one evaluator model, default sampling, Strands 1.70.0, strands-agents-evals 1.13.2, a2a-sdk 0.3.26 (`results/host.txt`); on AgentCore, strands-agents-evals 1.14.0 and the versions in `results/aws-host.txt`. An LLM evaluator gives a second opinion; its reason for every row is in the report.
 
 ## Ports
 

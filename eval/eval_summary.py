@@ -22,7 +22,8 @@ def is_error(reason: str) -> bool:
 
 
 def loop_case(c) -> bool:
-    return not (c.get("metadata") or {}).get("judge_url")
+    meta = c.get("metadata") or {}
+    return not (meta.get("fail_judge") or meta.get("judge_url"))
 
 
 print(f"cases: {len({c['name'] for c, *_ in rows})}, rows: {len(rows)}")
