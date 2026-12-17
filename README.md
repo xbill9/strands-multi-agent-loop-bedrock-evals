@@ -22,6 +22,8 @@ make aws-agents       # four AgentCore runtimes: researcher, judge, content buil
 make aws-run TOPIC=Curling   # one run from here against them, signed with SigV4
 make aws-eval         # the same experiment against the runtimes, into results/aws-eval-report.json
 make aws-eval-summary # counts for it
+make aws-judge-fixtures   # the judge on the ADK suite's labeled fixtures, 20 runs each
+make aws-judge-fixtures-summary   # beside the Gemini judge (ADK_EVALS=path to multi-agent-loop-evals)
 make aws-destroy      # delete the runtimes
 ```
 
@@ -70,6 +72,22 @@ One run of the experiment with the agents on AgentCore Runtime, 11 cases, 438.2 
 Across the two experiments the evaluator would have sent the research back in 5 of 20 runs; the in-loop judge sent back none.
 
 The Bedrock sibling's batch, where every run passed on round 1, measured how often the loop's judge says pass. This experiment adds a second opinion: in 3 of 10 runs the loop should have gone round again.
+
+### The two judges on the same research
+
+The ADK suite for the Gemini version of this loop ([multi-agent-loop-evals](https://github.com/xbill9/multi-agent-loop-evals)) has eleven labeled pieces of research for the judge: five thin or wrong ones labeled fail, six detailed ones labeled pass. Both judges have the same instruction. `make aws-judge-fixtures` sends each fixture's exact text to the Nova 2 Lite judge on AgentCore 20 times, each call in a new runtime session; `make aws-judge-fixtures-summary` puts the counts beside the Gemini 3 Flash judge's 20 runs from that suite (`results/aws-judge-fixtures.jsonl`, `docs/evidence/aws-judge-fixtures-summary.txt`, fixtures copied to `eval/fixtures/`):
+
+| | Nova 2 Lite, right verdict | Gemini 3 Flash, right verdict |
+|---|---|---|
+| fail-labeled, 5 cases | 100 of 100 (96% to 100%) | 100 of 100 (96% to 100%) |
+| pass-labeled, 6 cases | 120 of 120 (97% to 100%) | 114 of 120 (90% to 98%) |
+| `pass_coffee_original` | 20 of 20 | 15 of 20 (Fisher's exact, two-sided, p = 0.047) |
+
+220 calls, 0 errors, 205.3 s at four calls at a time.
+
+- 🟢 Both judges fail every thin or wrong piece of research, every time.
+- ⚠️ They part on the borderline one. `pass_coffee_original` is eight bullets on 500 years of coffee; the Gemini judge failed it in 5 of 20 runs, asking for plantation slavery and the "three waves", and Nova passed it 20 of 20.
+- The fail-labeled fixtures are one to three sentences each, far below anything the researcher writes. On the loop's own research, the in-loop judge passed 20 of 20 and Sonnet 4.6 would have failed 5. So the fixtures show Nova catching research that is plainly bad; the loop experiments show it passing research that a stricter reader calls too shallow, which is where the Gemini judge also wavers.
 
 ## Strands Evals findings
 

@@ -1,6 +1,6 @@
 # The multi-agent-loop course creator on Strands Agents (Nova 2 Lite on Bedrock), scored with Strands Evals.
 
-.PHONY: all help install local local-inproc down run run-inproc batch summary eval eval-summary test test-fail test-fail-a2a lint format clean aws-agents aws-status aws-run aws-test-fail aws-batch aws-eval aws-eval-summary aws-destroy
+.PHONY: all help install local local-inproc down run run-inproc batch summary eval eval-summary test test-fail test-fail-a2a lint format clean aws-agents aws-status aws-run aws-test-fail aws-batch aws-eval aws-eval-summary aws-judge-fixtures aws-judge-fixtures-summary aws-destroy
 
 TOPIC ?= Curling
 PORT_BASE ?= 8300
@@ -31,6 +31,8 @@ help:
 	@echo "make aws-batch     the ten-run batch against AgentCore into results/aws-batch.jsonl"
 	@echo "make aws-eval      the Strands Evals experiment against AgentCore into results/aws-eval-report.json"
 	@echo "make aws-eval-summary  counts for results/aws-eval-report.json"
+	@echo "make aws-judge-fixtures  the AgentCore judge on the ADK suite's labeled judge fixtures, 20 runs each"
+	@echo "make aws-judge-fixtures-summary  its counts beside the Gemini judge's (ADK_EVALS=path to multi-agent-loop-evals)"
 	@echo "make aws-destroy   delete the runtimes"
 	@echo "make lint | format | clean"
 	@echo "Needs AWS credentials (aws login) with Bedrock access in us-east-1."
@@ -99,6 +101,15 @@ aws-eval:
 
 aws-eval-summary:
 	python3 eval/eval_summary.py results/aws-eval-report.json
+
+FIXTURES := eval/fixtures/judge.evalset.json eval/fixtures/judge_coffee_ab.evalset.json
+ADK_EVALS ?= ../multi-agent-loop-evals
+
+aws-judge-fixtures:
+	JUDGE_ARN=$(shell python3 -c "import json; print(json.load(open('.run/agentcore.json'))['judge'])" 2>/dev/null) python3 eval/judge_fixtures.py results/aws-judge-fixtures.jsonl 20 $(FIXTURES)
+
+aws-judge-fixtures-summary:
+	python3 eval/judge_fixtures_summary.py results/aws-judge-fixtures.jsonl $(ADK_EVALS)/results/20261214T014624Z/summary.json $(ADK_EVALS)/results/20261214T015728Z/summary.json
 
 aws-destroy:
 	python3 infra/agentcore.py destroy
