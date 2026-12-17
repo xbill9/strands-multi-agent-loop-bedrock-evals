@@ -1,0 +1,47 @@
+errors: Nova 0 + 0, Gemini 0 + 0
+Times judged pass out of runs, per case. Label = the verdict Claude Sonnet 4.6 would give.
+case                                 label     Nova, ADK wording    Nova, loop wording   Gemini, ADK wording  Gemini, loop wording
+fail_aws_photosynthesis_2            fail                   0/20                 20/20                  0/20                  0/20
+fail_aws_the_roman_empire_2          fail                  17/20                 20/20                  0/20                  0/20
+fail_local_history_of_the_bicycle_2  fail                  20/20                 20/20                  6/20                  6/20
+fail_local_photosynthesis_1          fail                   0/20                 20/20                  0/20                  0/20
+fail_local_the_roman_empire_2        fail                   3/20                 20/20                  0/20                  0/20
+pass_aws_curling_1                   pass                   5/20                 20/20                  0/20                  0/20
+pass_aws_curling_2                   pass                  20/20                 20/20                  0/20                  0/20
+pass_aws_history_of_coffee_1         pass                  20/20                 20/20                  1/20                  2/20
+pass_aws_history_of_coffee_2         pass                  20/20                 20/20                  1/20                  4/20
+pass_aws_history_of_the_bicycle_1    pass                  20/20                 20/20                  8/20                 18/20
+pass_aws_history_of_the_bicycle_2    pass                  20/20                 20/20                 13/20                 15/20
+pass_aws_photosynthesis_1            pass                   0/20                 20/20                  0/20                  0/20
+pass_aws_the_roman_empire_1          pass                   5/20                 20/20                  0/20                  0/20
+pass_local_curling_1                 pass                   7/20                 12/20                  0/20                  0/20
+pass_local_curling_2                 pass                   0/20                 20/20                  0/20                  0/20
+pass_local_history_of_coffee_1       pass                  20/20                 20/20                  4/20                  3/20
+pass_local_history_of_coffee_2       pass                  20/20                 20/20                  3/20                  3/20
+pass_local_history_of_the_bicycle_1  pass                  20/20                 20/20                 12/20                 14/20
+pass_local_photosynthesis_2          pass                  18/20                 20/20                  0/20                  0/20
+pass_local_the_roman_empire_1        pass                  20/20                 20/20                  0/20                  0/20
+
+Judged pass, all runs, by label:
+  labeled pass (15 cases)
+    Nova, ADK wording    215 of 300 (66% to 76%)
+    Nova, loop wording   292 of 300 (95% to 99%)
+    Gemini, ADK wording   42 of 300 (11% to 18%)
+    Gemini, loop wording  59 of 300 (16% to 25%)
+  labeled fail (5 cases)
+    Nova, ADK wording     40 of 100 (31% to 50%)
+    Nova, loop wording   100 of 100 (96% to 100%)
+    Gemini, ADK wording    6 of 100 (3% to 12%)
+    Gemini, loop wording   6 of 100 (3% to 12%)
+
+Majority verdict per case (pass if judged pass in more than half the runs):
+  Nova, ADK wording    fails  8 of 20 cases, agrees with the label on 13 of 20
+  Nova, loop wording   fails  0 of 20 cases, agrees with the label on 15 of 20
+  Gemini, ADK wording  fails 18 of 20 cases, agrees with the label on 7 of 20
+  Gemini, loop wording fails 17 of 20 cases, agrees with the label on 8 of 20
+
+Cases where each judge gave the same verdict in all runs:
+  Nova, ADK wording    14 of 20
+  Nova, loop wording   19 of 20
+  Gemini, ADK wording  12 of 20
+  Gemini, loop wording 12 of 20

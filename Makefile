@@ -1,6 +1,6 @@
 # The multi-agent-loop course creator on Strands Agents (Nova 2 Lite on Bedrock), scored with Strands Evals.
 
-.PHONY: all help install local local-inproc down run run-inproc batch summary eval eval-summary test test-fail test-fail-a2a lint format clean aws-agents aws-status aws-run aws-test-fail aws-batch aws-eval aws-eval-summary aws-judge-fixtures aws-judge-fixtures-summary aws-destroy
+.PHONY: all help install local local-inproc down run run-inproc batch summary eval eval-summary test test-fail test-fail-a2a lint format clean aws-agents aws-status aws-run aws-test-fail aws-batch aws-eval aws-eval-summary aws-judge-fixtures aws-judge-fixtures-summary shallow-fixtures aws-judge-shallow judge-shallow-summary aws-destroy
 
 TOPIC ?= Curling
 PORT_BASE ?= 8300
@@ -33,6 +33,9 @@ help:
 	@echo "make aws-eval-summary  counts for results/aws-eval-report.json"
 	@echo "make aws-judge-fixtures  the AgentCore judge on the ADK suite's labeled judge fixtures, 20 runs each"
 	@echo "make aws-judge-fixtures-summary  its counts beside the Gemini judge's (ADK_EVALS=path to multi-agent-loop-evals)"
+	@echo "make shallow-fixtures  rebuild eval/fixtures/judge_shallow*.evalset.json from the two reports"
+	@echo "make aws-judge-shallow  the AgentCore judge on them, 20 runs each, in the ADK wording and the loop's wording"
+	@echo "make judge-shallow-summary  both judges, both wordings (GEMINI_SHALLOW=, GEMINI_SHALLOW_LOOP= summary.json paths)"
 	@echo "make aws-destroy   delete the runtimes"
 	@echo "make lint | format | clean"
 	@echo "Needs AWS credentials (aws login) with Bedrock access in us-east-1."
@@ -110,6 +113,20 @@ aws-judge-fixtures:
 
 aws-judge-fixtures-summary:
 	python3 eval/judge_fixtures_summary.py results/aws-judge-fixtures.jsonl $(ADK_EVALS)/results/20261214T014624Z/summary.json $(ADK_EVALS)/results/20261214T015728Z/summary.json
+
+JUDGE_ARN_ONLY = $(shell python3 -c "import json; print(json.load(open('.run/agentcore.json'))['judge'])" 2>/dev/null)
+GEMINI_SHALLOW ?= $(abspath $(ADK_EVALS))/results/20261217T011748Z/summary.json
+GEMINI_SHALLOW_LOOP ?= $(abspath $(ADK_EVALS))/results/20261217T013032Z/summary.json
+
+shallow-fixtures:
+	python3 eval/make_shallow_fixtures.py eval/fixtures/judge_shallow.evalset.json results/eval-report.json results/aws-eval-report.json
+
+aws-judge-shallow:
+	JUDGE_ARN=$(JUDGE_ARN_ONLY) python3 eval/judge_fixtures.py results/aws-judge-shallow.jsonl 20 eval/fixtures/judge_shallow.evalset.json
+	FORMAT=loop JUDGE_ARN=$(JUDGE_ARN_ONLY) python3 eval/judge_fixtures.py results/aws-judge-shallow-loopformat.jsonl 20 eval/fixtures/judge_shallow.evalset.json
+
+judge-shallow-summary:
+	cd eval && python3 shallow_summary.py ../results/aws-judge-shallow.jsonl ../results/aws-judge-shallow-loopformat.jsonl $(GEMINI_SHALLOW) $(GEMINI_SHALLOW_LOOP)
 
 aws-destroy:
 	python3 infra/agentcore.py destroy

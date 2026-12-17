@@ -24,6 +24,8 @@ make aws-eval         # the same experiment against the runtimes, into results/a
 make aws-eval-summary # counts for it
 make aws-judge-fixtures   # the judge on the ADK suite's labeled fixtures, 20 runs each
 make aws-judge-fixtures-summary   # beside the Gemini judge (ADK_EVALS=path to multi-agent-loop-evals)
+make aws-judge-shallow    # the judge on the loop's own research, both wordings, 20 runs each
+make judge-shallow-summary   # beside the Gemini judge's runs of the same suites
 make aws-destroy      # delete the runtimes
 ```
 
@@ -88,6 +90,26 @@ The ADK suite for the Gemini version of this loop ([multi-agent-loop-evals](http
 - 🟢 Both judges fail every thin or wrong piece of research, every time.
 - ⚠️ They part on the borderline one. `pass_coffee_original` is eight bullets on 500 years of coffee; the Gemini judge failed it in 5 of 20 runs, asking for plantation slavery and the "three waves", and Nova passed it 20 of 20.
 - The fail-labeled fixtures are one to three sentences each, far below anything the researcher writes. On the loop's own research, the in-loop judge passed 20 of 20 and Sonnet 4.6 would have failed 5. So the fixtures show Nova catching research that is plainly bad; the loop experiments show it passing research that a stricter reader calls too shallow, which is where the Gemini judge also wavers.
+
+### The two judges on the loop's own research
+
+The fixtures above are either detailed or one to three sentences long. The research the loop writes sits between, so `eval/make_shallow_fixtures.py` turns the 20 round-1 research texts from the two experiments into judge fixtures, labeled with the verdict Sonnet 4.6 gave as a strict editor: 15 pass, 5 fail (`eval/fixtures/judge_shallow.evalset.json`, Sonnet's reasons in `judge_shallow.sources.json`). Each judge saw each text 20 times in two wordings:
+
+- **ADK wording:** `Create a course about Curling.` then `research_findings:` and the research, as in the ADK suite.
+- **Loop wording:** what the Strands graph gives the judge, built by the graph's own input builder: `Original Task: Curling`, `Inputs from previous nodes:`, `From researcher:`, `  - Agent: <research>`.
+
+Nova 2 Lite ran on AgentCore; Gemini 3 Flash ran through the ADK suite (`multi-agent-loop-evals` suites `judge_shallow` and `judge_shallow_loop`, google-adk 2.16.1). 1,600 calls, 0 errors (`docs/evidence/judge-shallow-summary.txt`).
+
+| Times judged pass | Nova, ADK wording | Nova, loop wording | Gemini, ADK wording | Gemini, loop wording |
+|---|---|---|---|---|
+| Sonnet: pass (15 texts) | 215 of 300 (66% to 76%) | 292 of 300 (95% to 99%) | 42 of 300 (11% to 18%) | 59 of 300 (16% to 25%) |
+| Sonnet: fail (5 texts) | 40 of 100 (31% to 50%) | 100 of 100 (96% to 100%) | 6 of 100 (3% to 12%) | 6 of 100 (3% to 12%) |
+| Texts failed by majority | 8 of 20 | 0 of 20 | 18 of 20 | 17 of 20 |
+
+- ❌ **The wording decides Nova's verdict.** On the same 20 texts Nova passed 392 of 400 calls in the loop's wording and 255 of 400 in the ADK wording. `pass_aws_photosynthesis_1` and `fail_local_photosynthesis_1` went from 0 of 20 to 20 of 20. In the loop's wording Nova failed none of the five texts Sonnet would fail. That is why the loop's judge never sent research back.
+- 🟢 **Gemini barely moves with the wording:** 48 of 400 in the ADK wording, 65 of 400 in the loop's.
+- ⚠️ **Gemini is the strictest of the three.** It fails 17 or 18 of the 20 texts by majority, including 12 or 13 that Sonnet would pass; only the bicycle texts, the longest, pass often. Sonnet sits between the two judges.
+- Both judges have the same instruction, which names the `research_findings` and "the user's original request". The ADK wording supplies both by name; the loop's wording supplies the topic alone as `Original Task`. Which of those differences moves Nova is untested.
 
 ## Strands Evals findings
 
